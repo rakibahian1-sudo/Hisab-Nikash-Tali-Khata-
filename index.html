@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>var __V='2026-11-29.05';</script>
+<script>var __V='2026-11-29.06';</script>
 <script>try{var t=localStorage.getItem("tali_theme"),r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(t==="time"){var h=new Date().getHours();r.dataset.theme=(h>=18||h<6)?"dark":"light"}else if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)r.dataset.theme="dark"}catch(e){}</script>
 <title>ডিজিটাল খাতা – পাবো দেবোর হিসাব</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
@@ -228,9 +228,6 @@ body[data-mt=a] .mg[data-g=a],body[data-mt=d] .mg[data-g=d],body[data-mt=f] .mg[
 <div class="mc">
 <div class="mg" data-g="d">
 <div class="sg" id="d-sg" style="margin-top:12px"><button data-sc="now">চলতি হিসাব</button><button data-sc="all">সব দেনা-পাওনা শেষে</button></div>
-<div class="card2" style="margin-top:0"><div style="font:400 17px 'Tiro Bangla','Noto Serif Bengali',serif;margin-bottom:8px">খরচের সময়সীমা</div>
-    <div class="incg"><label class="f"><span>শুরুর তারিখ</span><input id="d-from" type="date"></label><label class="f"><span>শেষ তারিখ (পরের বেতন)</span><input id="d-end" type="date"></label></div>
-    <div class="hint" id="d-hint"></div><button class="chip" id="d-reset" style="margin-top:8px">↺ পুরো মাস ধরুন</button></div>
   <div class="daily" id="y-daily"></div>
   <div class="card2"><div style="font:400 18px 'Tiro Bangla','Noto Serif Bengali',serif;margin-bottom:8px" id="x-title">আজকের খরচ লিখুন</div>
     <div class="xf"><label class="f"><span>টাকা ৳</span><input id="x-amt" type="number" inputmode="decimal" min="0" step="any"></label><label class="f"><span>তারিখ</span><input id="x-date" type="date"></label>
@@ -452,7 +449,7 @@ function gy(){let m=my.m[curM];
   return{sal:l?l.sal:0,cash:'',from:'',end:'',sd:[],gp:[],sel:l?[...l.sel]:[],exp:[]}}
  ['sd','gp','sel','exp'].forEach(k=>m[k]=m[k]||[]);if((parseFloat(m.cash)||0)>0&&!m.cashT){m.cashT=Date.now();m.cashD=localDate()}return m}
 const ey=()=>my.m[curM]||(my.m[curM]=JSON.parse(JSON.stringify(gy())));
-function bounds(y){const [yy,mm]=curM.split('-').map(Number),f=y.from||curM+'-01',e=y.end||ymd(new Date(yy,mm,0));return[f,e<f?f:e]}
+function bounds(y){const [yy,mm]=curM.split('-').map(Number),f=y.from||curM+'-01',de=ymd(new Date(yy,mm,0));let e=y.end||de,bad=false;if(e<f){bad=true;e=de>=f?de:f}return[f,e,bad]}
 function payEvents(){const E=[];
  debts.forEach(d=>(d.log||[]).forEach(l=>{if(l.k==='-')E.push({n:d.name,a:l.a,d:l.d,t:l.t||0,ty:d.type})}));
  hist.forEach(h=>{if(h.log)h.log.forEach(l=>{if(l.k==='-')E.push({n:h.name,a:l.a,d:l.d,t:l.t||0,ty:h.type})});else E.push({n:h.name,a:h.amount,d:h.settledDate||'',t:h.id||0,ty:h.type})});return E}
@@ -497,15 +494,15 @@ function chartSvg(f,N,planned,tl,em,today){
  if(ti<N)b+=`<line class="cl2" x1="${x1}" x2="${W-L}" y1="${Y(tl)}" y2="${Y(tl)}"/><text class="ct" x="${W-L}" y="${Y(tl)-3}" text-anchor="end">সীমা ${bn(Math.round(tl))}</text>`;
  return `<svg class="chs" viewBox="0 0 ${W} ${H}" role="img" aria-label="দৈনিক খরচের চার্ট"><line x1="${L}" x2="${W-L}" y1="${T+ih}" y2="${T+ih}" stroke="var(--line)"/>${b}${t}</svg><div class="lg"><span><i style="background:var(--pabo)"></i>খরচ</span><span><i style="background:var(--dibo)"></i>সীমার বেশি</span><span><i style="background:var(--gold)"></i>আজকের সীমা</span></div>`}
 function renderMy(){
- const c=calcMy(false),a=calcMy(true),y=c.y,[f,e]=bounds(y),today=localDate(),N=diff(f,e)+1,started=today>=f,over=today>e;
+ const c=calcMy(false),a=calcMy(true),y=c.y,[f,e,badEnd]=bounds(y),today=localDate(),N=diff(f,e)+1,started=today>=f,over=today>e;
  const exAll=allExp().filter(x=>inRange(x.d,f,e));
  const pc=v=>c.base>0?bn(Math.round(v/c.base*100))+'%':'–';
  const elapsed=!started?0:over?N:diff(f,today),dleft=over?0:diff(started?today:f,e)+1;
  $('y-lbl').textContent=`${MONF[curM.split('-')[1]-1]} ${bn(curM.split('-')[0])}`;$('y-sub').textContent=c.base?((y.from||y.end)?`${fdate(f)} → ${fdate(e)} · ${bn(N)} দিন`:`${bn(N)} দিনের হিসাব`):'শুরু করতে বেতন লিখুন';
- $('d-hint').textContent=`${fdate(f)} থেকে ${fdate(e)} (${bn(N)} দিন) – এর মধ্যে লেখা খরচ দিয়েই হিসাব হবে।${(y.from||y.end)?'':' তারিখ না দিলে পুরো মাস ধরা হয়।'}`;
- [['y-sal',y.sal],['y-cash',y.cash],['y-from',y.from],['y-end',y.end],['d-from',y.from],['d-end',y.end]].forEach(([i,v])=>{if(document.activeElement!==$(i))$(i).value=v||''});
+ [['y-sal',y.sal],['y-cash',y.cash],['y-from',y.from],['y-end',y.end]].forEach(([i,v])=>{if(document.activeElement!==$(i))$(i).value=v||''});
  if(!$('x-date').value)$('x-date').value=today;
- $('y-hint').textContent=`সময়: ${fdate(f)} → ${fdate(e)} · মোট ${bn(N)} দিন${over?' · সময় শেষ':` · বাকি ${bn(dleft)} দিন`}. শুধু বেতন লিখলে বেতন থেকে, “হাতে কত আছে” লিখলে সেটা থেকেই হিসাব হবে।`;
+ $('y-hint').textContent=`${badEnd?'⚠ শেষ তারিখ শুরুর আগে ছিল, তাই ধরা হয়নি – আবার দিন। ':''}সময়: ${fdate(f)} → ${fdate(e)} · মোট ${bn(N)} দিন${over?' · সময় শেষ':` · বাকি ${bn(dleft)} দিন`}. এই তারিখের মধ্যে লেখা খরচ দিয়েই দৈনিক হিসাব হবে।`;
+ $('y-end').min=y.from||'';$('y-from').max=y.end&&!badEnd?y.end:'';
  $('y-bl').textContent=c.cash>0?'এখন হাতে আছে':'মাসের বেতন';$('y-inc').textContent=money(c.base);
  $('y-out').textContent=money(c.tf+c.paid+c.lendOut+c.dailyExp+c.adjImpact);
  $('y-left').textContent=(c.rem<0?'−':'')+money(Math.abs(c.rem));$('y-left').className=c.rem<0?'r':'g';
@@ -531,7 +528,7 @@ function renderMy(){
  $('x-title').textContent = isAll?`খরচ লিখুন (“${pl.n.split(' (')[0]}” খাতে যোগ হবে)`:`“${catShort}” খাতে খরচ লিখুন`;
  $('y-daily').innerHTML=!c.base?'<small>শুরু করতে</small><b style="font-size:21px;margin:6px 0">বেতন বা হাতের টাকা লিখুন</b><small>তারপর ফিক্সড টিক দিন, দেনা-পাওনা মিলিয়ে নিন – বাকি সব নিজে নিজে হিসাব হবে</small>'
  :B<=0?`<small>“${catShort}” খাতের ভাগ এখন ০</small><b style="font-size:20px;margin:6px 0">ফিক্সড/দেনা কমান বা % ঠিক করুন</b><small>এই খাতে টাকা থাকলে প্রতিদিনের সীমা দেখাবে</small>`
- :`<small>${over?'সময় শেষ':`আজকের খরচের সীমা (${catShort})`}</small><b class="big">${money(rd(tl))}</b><div class="ds"><span>আজ খরচ ${money(st0)}</span><span>আজ বাকি ${money(rd(Math.max(0,tl-st0)))}</span><span>📅 ${bn(dleft)} দিন বাকি</span></div><div class="st2 ${msg.startsWith('⚠')?'bad':msg.startsWith('✓')?'ok':''}">${msg}</div><small style="margin-top:6px">“${catShort}” মোট বরাদ্দ ${money(B)} · খরচ ${money(spent)} · বাকি ${money(remDaily)}</small>
+ :`<small>${over?`সময় শেষ – এই সময়ে মোট খরচ (${catShort})`:`আজকের খরচের সীমা (${catShort})`}</small><b class="big">${money(over?spent:rd(tl))}</b><div class="ds"><span>আজ খরচ ${money(st0)}</span><span>আজ বাকি ${money(rd(Math.max(0,tl-st0)))}</span><span>📅 ${bn(dleft)} দিন বাকি</span></div><div class="st2 ${msg.startsWith('⚠')?'bad':msg.startsWith('✓')?'ok':''}">${msg}</div><small style="margin-top:6px">“${catShort}” মোট বরাদ্দ ${money(B)} · খরচ ${money(spent)} · বাকি ${money(remDaily)}</small>
 
 <div class="what-if" style="margin-top:12px;padding:12px;background:var(--soft);border-radius:12px">
   <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
@@ -600,11 +597,11 @@ function renderMy(){
 $('my-prev').onclick=()=>shift(-1);$('my-next').onclick=()=>shift(1);$('my-cur').onclick=()=>{curM=localDate().slice(0,7);activeCategory=null;renderMy()};
 $('y-sal').onchange=e=>{ey().sal=Math.max(0,parseFloat(e.target.value)||0);save()};
 $('y-cash').onchange=e=>{const m=ey();m.cash=e.target.value===''?'':Math.max(0,parseFloat(e.target.value)||0);m.cashT=Date.now();m.cashD=localDate();save()};
-$('d-from').onchange=e=>{ey().from=e.target.value;save()};$('d-end').onchange=e=>{ey().end=e.target.value;save()};$('d-reset').onclick=()=>{const m=ey();m.from='';m.end='';save();toast('পুরো মাস ধরা হলো')};
-$('y-from').onchange=e=>{ey().from=e.target.value;save()};$('y-end').onchange=e=>{ey().end=e.target.value;save()};
+$('y-from').onchange=e=>{const m=ey(),v=e.target.value,en=m.end||'';if(v&&en&&v>en){toast('শুরুর তারিখ শেষ তারিখের পরে হতে পারে না',{err:1});e.target.value=m.from||'';return}m.from=v;save()};
+$('y-end').onchange=e=>{const m=ey(),v=e.target.value,fr=m.from||curM+'-01';if(v&&v<fr){toast('শেষ তারিখ শুরুর তারিখের আগে হতে পারে না – মাস/বছর দেখে নিন',{err:1});e.target.value=m.end||'';return}m.end=v;save()};
 $('x-add').onclick=()=>{const v=parseFloat($('x-amt').value);if(!(v>0)){toast('খরচের টাকা লিখুন',{err:1});return}
  const dc = (activeCategory&&activeCategory!==ALL&&curPlan().find(x=>x.n===activeCategory)) || curPlan().find(x=>x.d)||curPlan()[curPlan().length-1];
- ey().exp.push({id:Date.now(),d:$('x-date').value||localDate(),a:v,n:$('x-note').value.trim(),pn:dc?dc.n:''});$('x-amt').value='';$('x-note').value='';save();toast('খরচ লেখা হলো ✓')};
+ ey().exp.push({id:Date.now(),d:$('x-date').value||localDate(),a:v,n:$('x-note').value.trim(),pn:dc?dc.n:''});$('x-amt').value='';$('x-note').value='';{const [bf,be]=bounds(gy()),ed=$('x-date').value||localDate();save();if(ed<bf||ed>be)toast('⚠ খরচ লেখা হলো, কিন্তু তারিখ সময়সীমার বাইরে – হিসাবে ধরা হবে না',{err:1});else toast('খরচ লেখা হলো ✓')}};
 const tg=(arr,id,on)=>{const i=arr.indexOf(id);if(on&&i<0)arr.push(id);if(!on&&i>-1)arr.splice(i,1)};
 $('v-my').addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(d.fk){tg(ey().sel,d.fk,t.checked);save()}
