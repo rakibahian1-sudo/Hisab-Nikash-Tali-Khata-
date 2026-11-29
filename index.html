@@ -9,14 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>var __V='2026-11-29.02';
-(function(){try{document.documentElement.setAttribute('data-v',__V);
- var h=localStorage.getItem('tali_ota');if(!h||/^https?:/.test(location.protocol))return;
- var m=h.match(/var __V='([^']+)'/);if(!m||m[1]<=__V)return;
- if(localStorage.getItem('tali_ota_try')==='1'){localStorage.removeItem('tali_ota');localStorage.removeItem('tali_ota_try');return}
- localStorage.setItem('tali_ota_try','1');
- window.addEventListener('DOMContentLoaded',function(){document.open();document.write(h.replace(/<script>([\s\S]*?)<\/script>/g,function(a,c){return '<script>(function(){'+c+'\n})();<\/script>'}));document.close()})
-}catch(e){}})();</script>
+<script>var __V='2026-11-29.03';</script>
 <script>try{var t=localStorage.getItem("tali_theme"),r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(t==="time"){var h=new Date().getHours();r.dataset.theme=(h>=18||h<6)?"dark":"light"}else if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)r.dataset.theme="dark"}catch(e){}</script>
 <title>ডিজিটাল খাতা – পাবো দেবোর হিসাব</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
@@ -629,26 +622,34 @@ try{setMt(localStorage.getItem('tali_mt')||'a')}catch(e){}
 const _r1=render;render=function(){_r1();renderMy()};
 renderMy();
 /* ===== আপডেট (GitHub) ===== */
-const APP_VERSION=document.documentElement.getAttribute('data-v')||'',RAW='https://raw.githubusercontent.com/rakibahian1-sudo/Hisab-Nikash-Tali-Khata-/main/index.html',isWeb=/^https?:$/.test(location.protocol);
-let upHtml='',upV='',lastChk=0;
+const APP_VERSION=__V,REPO='rakibahian1-sudo/Hisab-Nikash-Tali-Khata-',API='https://api.github.com/repos/'+REPO+'/contents/index.html?ref=main',RAW='https://raw.githubusercontent.com/'+REPO+'/main/index.html',hasNative=!!(window.Android&&window.Android.applyUpdate),isWeb=/^https?:$/.test(location.protocol);
+let upHtml='',upV='',lastChk=0,snoozed='';
 const verOf=t=>(String(t).match(/var __V='([^']+)'/)||[])[1]||'';
+async function fetchLatest(){
+ try{const r=await fetch(API,{headers:{Accept:'application/vnd.github.raw'},cache:'no-cache'});if(r.ok)return await r.text()}catch(e){}
+ const r=await fetch(RAW+'?_='+Math.floor(Date.now()/6e4),{cache:'no-cache'});if(!r.ok)throw 0;return await r.text()}
 async function checkUpdate(manual){
- if(!manual&&Date.now()-lastChk<6e4)return;lastChk=Date.now();
- try{const base=isWeb?location.href.split('#')[0].split('?')[0]:RAW;
-  const r=await fetch(base+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
-  const t=await r.text(),v=verOf(t);
-  if(v&&APP_VERSION&&v>APP_VERSION){upHtml=t;upV=v;$('up-m').textContent=`নতুন ভার্সন (${v}) এসেছে। এখনই আপডেট করলে আপনার সব হিসাব ঠিক থাকবে।`;open('m-up')}
+ if(!manual&&Date.now()-lastChk<3e5)return;lastChk=Date.now();
+ try{const t=await fetchLatest(),v=verOf(t);
+  if(v&&v>APP_VERSION){upHtml=t;upV=v;if(manual||snoozed!==v){$('up-m').textContent=`নতুন ভার্সন (${v}) এসেছে। এখনই আপডেট করলে আপনার সব হিসাব ঠিক থাকবে।`;open('m-up')}}
   else if(manual)toast('✓ আপনি সর্বশেষ ভার্সনেই আছেন')}
  catch(e){if(manual)toast('আপডেট চেক করা যায়নি – ইন্টারনেট দেখুন',{err:1})}}
+$('m-up').addEventListener('click',e=>{if(e.target===$('m-up')||(e.target.hasAttribute&&e.target.hasAttribute('data-close')))snoozed=upV});
 $('up-ok').onclick=()=>{
- if(isWeb){location.href=location.href.split('#')[0].split('?')[0]+'?v='+encodeURIComponent(upV)+'&_='+Date.now();return}
- try{localStorage.setItem('tali_ota',upHtml);localStorage.setItem('tali_ota_try','1');localStorage.setItem('tali_just',upV)}catch(e){toast('আপডেট সংরক্ষণ করা যায়নি',{err:1});return}
- document.open();document.write(upHtml.replace(/<script>([\s\S]*?)<\/script>/g,(a,c)=>'<script>(function(){'+c+'\n})();<\/script>'));document.close()};
+ if(hasNative){if(!window.Android.applyUpdate(upHtml))toast('আপডেট বসানো যায়নি',{err:1});return}
+ if(isWeb){try{localStorage.setItem('tali_applied_v',upV)}catch(e){}location.href=location.href.split('#')[0].split('?')[0]+'?v='+encodeURIComponent(upV)+'&_='+Date.now();return}
+ toast('এই অ্যাপে অটো-আপডেট চলে না – নতুন Khata Wise APK ইনস্টল করুন',{err:1})};
 $('x-upd').onclick=()=>{closeAll();checkUpdate(true)};
 $('x-ver').textContent='ভার্সন '+APP_VERSION;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate(false)});
-setTimeout(()=>checkUpdate(false),2500);
-try{const j=localStorage.getItem('tali_just');if(j){localStorage.removeItem('tali_just');toast('✓ আপডেট হয়েছে – ভার্সন '+j)}localStorage.removeItem('tali_ota_try')}catch(e){}
+setInterval(()=>{if(!document.hidden)checkUpdate(false)},3e5);
+setTimeout(()=>checkUpdate(false),1500);
+try{ /* ব্রাউজারে ক্যাশের পুরনো কপি খুললে একবার নতুনটা টেনে আনা */
+ const ap=localStorage.getItem('tali_applied_v');
+ if(!hasNative&&isWeb&&ap&&ap>APP_VERSION&&!sessionStorage.getItem('tali_rl')){sessionStorage.setItem('tali_rl','1');location.replace(location.href.split('#')[0].split('?')[0]+'?v='+encodeURIComponent(ap)+'&_='+Date.now())}
+ const sv=localStorage.getItem('tali_seen_v');if(sv&&sv<APP_VERSION)setTimeout(()=>toast('✓ আপডেট হয়েছে – ভার্সন '+APP_VERSION),800);
+ localStorage.setItem('tali_seen_v',APP_VERSION)}catch(e){}
+setTimeout(()=>{if(window.__booted&&window.Android&&window.Android.appReady)window.Android.appReady()},3000);
 try{const ic="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#12302b"/><rect x="96" y="96" width="320" height="320" rx="80" fill="#e3b23c"/><text x="256" y="330" font-size="220" text-anchor="middle" fill="#12302b" font-family="serif">খা</text></svg>');
 const mf={name:'ডিজিটাল খাতা',short_name:'খাতা',display:'standalone',start_url:location.href.split('#')[0],background_color:'#12302b',theme_color:'#12302b',icons:[{src:ic,sizes:'512x512',type:'image/svg+xml',purpose:'any'}]};
 const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));document.head.appendChild(l)}catch(e){}
@@ -666,6 +667,7 @@ $('clr-month').onclick=()=>ask('এই মাসের পরিশোধ বা
    if(b>0)back.push({id:h.did||h.id,type:h.type,name:h.name,amount:rd(b),initialAmount:h.amount,phone:h.phone,note:h.note,date:h.originalDate||localDate(),settled:false,log:(h.log||[]).filter(l=>!isPay(l))});return false}
   if(h.log)h.log=h.log.filter(l=>!isPay(l));return true});
  debts=[...back,...debts];save();toast('এই মাসের পরিশোধ বাতিল হয়েছে')});
+window.__booted=true;
 </script>
 </body>
 </html>
