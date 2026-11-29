@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>var __V='2026-11-29.03';</script>
+<script>var __V='2026-11-29.04';</script>
 <script>try{var t=localStorage.getItem("tali_theme"),r=document.documentElement;if(t==="light"||t==="dark")r.dataset.theme=t;else if(t==="time"){var h=new Date().getHours();r.dataset.theme=(h>=18||h<6)?"dark":"light"}else if(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)r.dataset.theme="dark"}catch(e){}</script>
 <title>ডিজিটাল খাতা – পাবো দেবোর হিসাব</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
@@ -174,6 +174,7 @@ body[data-mt=a] .mg[data-g=a],body[data-mt=d] .mg[data-g=d],body[data-mt=f] .mg[
 @media(min-width:900px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}.mg{display:block!important}body[data-mode=my] #nav-my{display:none}}
 @media print{.mg{display:block!important}.cols{display:block}#nav-my{display:none!important}}
 .what-if input[type=range]{height:28px}
+.cat-btn.all{font-weight:700;border:1.5px dashed var(--gold)}.cat-btn.all.active{background:var(--gold);color:#12302b;border-style:solid}
 </style>
 </head>
 <body data-tab="pabo" data-mode="my" data-mt="a">
@@ -330,7 +331,7 @@ function row(d){
   <div class="acts"><button class="chip" data-act="pay">− ${d.type==='pabo'?'পেলাম':'দিলাম'}</button><button class="chip" data-act="more">＋ ${d.type==='pabo'?'আবার দিলাম':'আবার নিলাম'}</button><button class="chip go" data-act="settle">✓ সম্পূর্ণ শোধ</button>${call}${sms}<button class="chip rm" data-act="del">মুছুন</button></div>${(()=>{const lg=d.log||[],plus=lg.filter(l=>l.k==='+').reduce((t,l)=>t+l.a,0),LB=d.type==='pabo'?{0:'ধার দিয়েছেন','+':'আবার দিলাম','-':'ফেরত পেলাম'}:{0:'ধার নিয়েছেন','+':'আবার নিলাম','-':'শোধ দিলাম'};
  const rows=[{k:'0',d:d.date,a:init-plus},...lg],n=rows.length;
  return `<div class="log">${rows.map((l,i)=>`<div class="${n-i>3?'more':''}"><span>${fdate(l.d)} · ${LB[l.k]}</span><b class="${l.k==='+'?'pl':l.k==='-'?'mi2':''}">${l.k==='+'?'＋':l.k==='-'?'−':''} ${money(l.a)}</b></div>`).join('')}</div>`})()}</article>`}
-let activeCategory = null;
+let activeCategory = null;const ALL='__all__';
 function render(){
   const q=$('q').value.trim().toLowerCase();
   const m=d=>!q||d.name.toLowerCase().includes(q)||(d.note||'').toLowerCase().includes(q);
@@ -505,20 +506,21 @@ function renderMy(){
  const pfB=planAll?c.poolAll:c.pool;
  const lo=Math.max(0,rd(pfB*(100-curPlan().reduce((t,x)=>t+(+x.p||0),0))/100));
  const pl=curPlan().find(x=>x.d)||curPlan()[curPlan().length-1];
- if(!activeCategory || !curPlan().some(x=>x.n===activeCategory)){activeCategory = pl?pl.n:curPlan()[0]?.n;}
- const dc = curPlan().find(x=>x.n===activeCategory) || pl;
- const B=rd(pfB*(dc.p||0)/100+(dc.d?lo:0));
+ if(activeCategory!==ALL&&(!activeCategory || !curPlan().some(x=>x.n===activeCategory))){activeCategory = pl?pl.n:curPlan()[0]?.n;}
+ const isAll=activeCategory===ALL;
+ const dc = isAll?{n:'সব খাত',p:100,d:0}:(curPlan().find(x=>x.n===activeCategory) || pl);
+ const B=isAll?rd(pfB):rd(pfB*(dc.p||0)/100+(dc.d?lo:0));
  const em={},dn=pl?pl.n:'',pnOf=x=>x.pn||dn;const colSpent=n=>sm(y.exp.filter(x=>pnOf(x)===n&&!isAdj(x)).map(x=>({amount:x.a})));
- const dx=y.exp.filter(x=>pnOf(x)===dc.n&&!isAdj(x));dx.forEach(x=>em[x.d]=(em[x.d]||0)+x.a);
- const spent=colSpent(dc.n),remDaily=rd(Math.max(0,B-spent)),sb=sm(dx.filter(x=>x.d<today).map(x=>({amount:x.a}))),st0=sm(dx.filter(x=>x.d===today).map(x=>({amount:x.a})));
+ const dx=isAll?y.exp.filter(x=>!isAdj(x)):y.exp.filter(x=>pnOf(x)===dc.n&&!isAdj(x));dx.forEach(x=>em[x.d]=(em[x.d]||0)+x.a);
+ const spent=isAll?sm(dx.map(x=>({amount:x.a}))):colSpent(dc.n),remDaily=rd(Math.max(0,B-spent)),sb=sm(dx.filter(x=>x.d<today).map(x=>({amount:x.a}))),st0=sm(dx.filter(x=>x.d===today).map(x=>({amount:x.a})));
  const planned=B/N,tl=dleft>0?Math.max(0,(B-sb)/dleft):0;
  let msg='';
  if(over)msg='নির্ধারিত সময় শেষ হয়েছে';
  else if(elapsed>0){const v=rd(planned*elapsed-sb);msg=v<0?`⚠ এ পর্যন্ত ${money(-v)} বেশি খরচ হয়েছে – তাই দৈনিক সীমা ${money(rd(planned))} থেকে কমে ${money(rd(tl))} হয়েছে`:v>0?`✓ এ পর্যন্ত ${money(v)} বাঁচিয়েছেন – দৈনিক সীমা বেড়ে ${money(rd(tl))}`:'✓ ঠিক পথে আছেন'}
  else msg=`শুরু থেকে প্রতিদিন ${money(rd(planned))} করে`;
- const catButtons = curPlan().map(x=>`<button class="cat-btn${x.n===activeCategory?' active':''}" data-cat="${esc(x.n)}">${esc(x.n)}: ${money(rd(pfB*(x.p||0)/100+(x.d?lo:0)))}</button>`).join('');
- const catShort = esc(dc.n.split(' (')[0]);
- $('x-title').textContent = `“${catShort}” খাতে খরচ লিখুন`;
+ const catButtons = `<button class="cat-btn all${isAll?' active':''}" data-cat="${ALL}">💰 মোট বাকি: ${money(rd(Math.max(0,pfB-sm(y.exp.filter(x=>!isAdj(x)).map(x=>({amount:x.a}))))))}</button>`+curPlan().map(x=>`<button class="cat-btn${x.n===activeCategory?' active':''}" data-cat="${esc(x.n)}">${esc(x.n)}: ${money(rd(pfB*(x.p||0)/100+(x.d?lo:0)))}</button>`).join('');
+ const catShort = isAll?'সব খাত মিলিয়ে':esc(dc.n.split(' (')[0]);
+ $('x-title').textContent = isAll?`খরচ লিখুন (“${pl.n.split(' (')[0]}” খাতে যোগ হবে)`:`“${catShort}” খাতে খরচ লিখুন`;
  $('y-daily').innerHTML=!c.base?'<small>শুরু করতে</small><b style="font-size:21px;margin:6px 0">বেতন বা হাতের টাকা লিখুন</b><small>তারপর ফিক্সড টিক দিন, দেনা-পাওনা মিলিয়ে নিন – বাকি সব নিজে নিজে হিসাব হবে</small>'
  :B<=0?`<small>“${catShort}” খাতের ভাগ এখন ০</small><b style="font-size:20px;margin:6px 0">ফিক্সড/দেনা কমান বা % ঠিক করুন</b><small>এই খাতে টাকা থাকলে প্রতিদিনের সীমা দেখাবে</small>`
  :`<small>${over?'সময় শেষ':`আজকের খরচের সীমা (${catShort})`}</small><b class="big">${money(rd(tl))}</b><div class="ds"><span>আজ খরচ ${money(st0)}</span><span>আজ বাকি ${money(rd(Math.max(0,tl-st0)))}</span><span>📅 ${bn(dleft)} দিন বাকি</span></div><div class="st2 ${msg.startsWith('⚠')?'bad':msg.startsWith('✓')?'ok':''}">${msg}</div><small style="margin-top:6px">“${catShort}” মোট বরাদ্দ ${money(B)} · খরচ ${money(spent)} · বাকি ${money(remDaily)}</small>
@@ -592,7 +594,7 @@ $('y-sal').onchange=e=>{ey().sal=Math.max(0,parseFloat(e.target.value)||0);save(
 $('y-cash').onchange=e=>{const m=ey();m.cash=e.target.value===''?'':Math.max(0,parseFloat(e.target.value)||0);m.cashT=Date.now();m.cashD=localDate();save()};
 $('y-from').onchange=e=>{ey().from=e.target.value;save()};$('y-end').onchange=e=>{ey().end=e.target.value;save()};
 $('x-add').onclick=()=>{const v=parseFloat($('x-amt').value);if(!(v>0)){toast('খরচের টাকা লিখুন',{err:1});return}
- const dc = activeCategory ? curPlan().find(x=>x.n===activeCategory) : curPlan().find(x=>x.d)||curPlan()[curPlan().length-1];
+ const dc = (activeCategory&&activeCategory!==ALL&&curPlan().find(x=>x.n===activeCategory)) || curPlan().find(x=>x.d)||curPlan()[curPlan().length-1];
  ey().exp.push({id:Date.now(),d:$('x-date').value||localDate(),a:v,n:$('x-note').value.trim(),pn:dc?dc.n:''});$('x-amt').value='';$('x-note').value='';save();toast('খরচ লেখা হলো ✓')};
 const tg=(arr,id,on)=>{const i=arr.indexOf(id);if(on&&i<0)arr.push(id);if(!on&&i>-1)arr.splice(i,1)};
 $('v-my').addEventListener('change',e=>{const t=e.target,d=t.dataset;
@@ -610,7 +612,7 @@ $('v-my').addEventListener('click',e=>{
   return;
  }
  const t=e.target.closest('[data-rm],[data-frm],[data-sc],[data-xd]');if(!t)return;const d=t.dataset;
- if(d.sc){planAll=d.sc==='all';my.isPlanAll=planAll;if(!curPlan().some(x=>x.n===activeCategory))activeCategory=null;save()}
+ if(d.sc){planAll=d.sc==='all';my.isPlanAll=planAll;if(activeCategory!==ALL&&!curPlan().some(x=>x.n===activeCategory))activeCategory=null;save()}
  else if(d.xd){const m=ey();m.exp=m.exp.filter(x=>x.id!==+d.xd);save()}
  else if(d.rm){curPlan().splice(+d.rm,1);save()}
  else{my.fixed.splice(+d.frm,1);save()}});
