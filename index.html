@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>var __V='2026-11-29.01';
+<script>var __V='2026-11-29.02';
 (function(){try{document.documentElement.setAttribute('data-v',__V);
  var h=localStorage.getItem('tali_ota');if(!h||/^https?:/.test(location.protocol))return;
  var m=h.match(/var __V='([^']+)'/);if(!m||m[1]<=__V)return;
@@ -477,7 +477,7 @@ function calcMy(all){
  const ev=payEvents().filter(x=>(x.d||'').startsWith(curM)&&(cash<=0||(x.t?x.t>(y.cashT||0):x.d>(y.cashD||'')))),
   recv=rd(ev.filter(x=>x.ty==='pabo').reduce((t,x)=>t+x.a,0)),paid=rd(ev.filter(x=>x.ty==='dibo').reduce((t,x)=>t+x.a,0));
  const LE=loanEvents().filter(x=>(x.d||'').startsWith(curM)&&(cash<=0||x.d>(y.cashD||'')||(x.d===(y.cashD||'')&&x.t>(y.cashT||0)))),
-  lendOut=rd(LE.filter(x=>x.ty==='pabo').reduce((t,x)=>t+x.a,0)),borrowIn=rd(LE.filter(x=>x.ty==='dibo').reduce((t,x)=>t+x.a,0));
+  lendOut=rd(LE.filter(x=>x.ty==='pabo').reduce((t,x)=>t+x.a,0)),borrowIn=0; /* নতুন ধার নেওয়া মাসের হিসাবে যোগ হয় না */
  const D=debts.filter(d=>d.type==='dibo'),P=debts.filter(d=>d.type==='pabo'),tdAll=sm(D),tpAll=sm(P);
  const F=my.fixed.filter(f=>y.sel.includes(f.id)),tf=F.reduce((t,f)=>t+(+f.a||0),0),base=rd(b0+recv+borrowIn);
  const dailyExp = dailyExpensesThisMonth(y);
